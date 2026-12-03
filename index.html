@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S_Mobil</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6b4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="S_Mobil">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mu:#667685;--pr:#0f6b4f;--pr2:#e3f3ec;--bd:#dde3e8;--rd:#c0392b;--or:#d98200;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--card:#1a242c;--tx:#e8eef2;--mu:#93a4b1;--pr:#3fbf93;--pr2:#17332a;--bd:#2a3742;--rd:#ef6b5b;--or:#f0a93a}}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:76px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pr);color:#fff;padding:14px 16px;font-weight:700;font-size:18px;z-index:5}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}
+input,select,button{font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:100%}
+button{background:var(--pr);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.s{background:var(--pr2);color:var(--pr)}button.d{background:var(--rd)}button.sm{width:auto;padding:8px 12px}
+.mu{color:var(--mu);font-size:13px}.b{font-weight:700}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--pr2);color:var(--pr)}
+.low{background:#fdeceb;color:var(--rd)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpi .card{margin:0}.kpi .v{font-size:22px;font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{background:none;color:var(--mu);border-radius:0;font-size:12px;padding:10px 2px}
+nav button.on{color:var(--pr);border-top:3px solid var(--pr)}
+.ov{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+.g{display:grid;gap:8px}label{font-size:13px;color:var(--mu)}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mb{background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:10px 16px;border-radius:99px;z-index:60;font-size:14px;max-width:90%}
+.sheet{background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;padding:18px 14px;font-family:Georgia,'Times New Roman',serif;overflow-x:auto}
+.sheet h1{font-size:18px;margin:0;text-align:center}.sheet h2{font-size:14px;text-align:center;margin:10px 0 12px}.sheet .rf{font-size:13px;margin:6px 0}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}.sheet th,.sheet td{border:1px solid #333;padding:6px;text-align:center}.sheet th{background:#e9edf1}
+.sg{color:#0a8a3a;font-weight:700}.sr{color:#c4281c;font-weight:700}.sb{color:#0b4fc4;font-weight:700}
+.ssub{margin-top:14px;font-size:14px;line-height:1.7}.ssig{margin-top:30px;text-align:right;font-size:14px}.ssig b{display:inline-block;margin-top:36px;border-top:1px solid #333;padding-top:4px}
+@media print{nav,header,.np{display:none}body{background:#fff;padding:0}.sheet{border:0}}
+</style>
+</head>
+<body>
+<header id="t">S_Mobil</header>
+<main id="m"></main>
+<nav id="n"></nav>
+<script>
+var S={p:[],v:[]},tab='home',store=null;
+try{store=window.localStorage}catch(e){}
+function load(){try{var r=store&&store.getItem('stockmob');if(r)S=JSON.parse(r)}catch(e){}}
+function save(){try{store&&store.setItem('stockmob',JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f(n){return Math.round(n*100)/100}
+function today(){return new Date().toISOString().slice(0,10)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+var tabs=[['home','Accueil'],['stock','Stock'],['sell','Vente'],['rep','Rapport'],['carb','Carbokina']];
+function nav(){$('n').innerHTML=tabs.map(function(x){return '<button class="'+(tab==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function go(t){tab=t;render()}
+function render(){nav();$('t').textContent=({home:'Accueil',stock:'Stock',sell:'Nouvelle vente',rep:'Rapport de vente',carb:'Rapport CARBOKINA'})[tab];
+$('m').innerHTML=({home:home,stock:stock,sell:sell,rep:rep,carb:carb})[tab]()}
+function home(){var val=0,low=0;S.p.forEach(function(p){val+=p.q*p.cost;if(p.q<=p.min)low++});
+var td=S.v.filter(function(v){return v.d==today()}),tot=0;td.forEach(function(v){tot+=v.q*v.pr});
+var h='<div class="kpi"><div class="card"><div class="mu">Produits</div><div class="v">'+S.p.length+'</div></div>'+
+'<div class="card"><div class="mu">Stock bas</div><div class="v" style="color:var(--rd)">'+low+'</div></div>'+
+'<div class="card"><div class="mu">Ventes du jour</div><div class="v">'+f(tot)+'</div></div>'+
+'<div class="card"><div class="mu">Valeur du stock</div><div class="v">'+f(val)+'</div></div></div>';
+if(!S.p.length)h+='<div class="card" style="margin-top:10px">Commencez par ajouter vos produits dans l\u2019onglet Stock.</div>';
+S.p.filter(function(p){return p.q<=p.min}).forEach(function(p){h+='<div class="card row sp" style="margin-top:10px"><span>'+esc(p.n)+'</span><span class="badge low">'+p.q+' restant</span></div>'});
+return h}
+function stock(){var h='<div class="card g"><input id="sq" placeholder="Rechercher un produit" oninput="flt()">'+
+'<button class="s" onclick="addP()">+ Ajouter un produit</button></div><div id="pl"></div>';
+setTimeout(flt,0);return h}
+function flt(){var q=($('sq')||{value:''}).value.toLowerCase(),h='';
+S.p.filter(function(p){return p.n.toLowerCase().indexOf(q)>-1}).forEach(function(p){
+h+='<div class="card"><div class="row sp"><span class="b">'+esc(p.n)+'</span><span class="badge '+(p.q<=p.min?'low':'')+'">'+p.q+'</span></div>'+
+'<div class="mu">Achat '+p.cost+' · Vente '+p.pr+' · Seuil '+p.min+'</div>'+
+'<div class="row" style="margin-top:8px"><button class="s sm" onclick="inP(\''+p.id+'\')">+ Entrée</button><button class="s sm" onclick="edP(\''+p.id+'\')">Modifier</button><button class="d sm" onclick="dlP(\''+p.id+'\')">Suppr.</button></div></div>'});
+if($('pl'))$('pl').innerHTML=h||'<div class="mu" style="padding:8px">Aucun produit.</div>'}
+function num(x){var n=parseFloat(String(x).replace(',','.'));return isNaN(n)?0:n}
+function addP(){var n=prompt('Nom du produit');if(!n)return;
+var q=num(prompt('Quantité en stock','0')),cost=num(prompt('Prix d\u2019achat','0')),pr=num(prompt('Prix de vente','0')),min=num(prompt('Seuil d\u2019alerte','5'));
+S.p.push({id:uid(),n:n.trim(),q:q,cost:cost,pr:pr,min:min});save();render()}
+function edP(id){var p=S.p.find(function(x){return x.id==id});if(!p)return;
+var n=prompt('Nom',p.n);if(!n)return;p.n=n;p.cost=num(prompt('Prix d\u2019achat',p.cost));p.pr=num(prompt('Prix de vente',p.pr));p.min=num(prompt('Seuil d\u2019alerte',p.min));save();render()}
+function inP(id){var p=S.p.find(function(x){return x.id==id}),a=num(prompt('Quantité reçue pour '+p.n,'0'));if(a>0){p.q+=a;save();render()}}
+function dlP(id){if(confirm('Supprimer ce produit ?')){S.p=S.p.filter(function(x){return x.id!=id});save();render()}}
+var cart=[];
+function sell(){if(!S.p.length)return '<div class="card">Ajoutez d\u2019abord des produits.</div>';
+var o=S.p.map(function(p){return '<option value="'+p.id+'">'+esc(p.n)+' ('+p.q+')</option>'}).join('');
+var h='<div class="card g"><label>Produit</label><select id="sp">'+o+'</select><label>Quantité</label><input id="sqt" type="number" inputmode="decimal" value="1" min="1"><button onclick="addC()">Ajouter au panier</button></div><div id="ct"></div>';
+setTimeout(cartR,0);return h}
+function addC(){var p=S.p.find(function(x){return x.id==$('sp').value}),q=num($('sqt').value);
+var inC=0;cart.forEach(function(c){if(c.id==p.id)inC+=c.q});
+if(q<=0)return;if(q+inC>p.q){alert('Stock insuffisant ('+p.q+')');return}
+cart.push({id:p.id,n:p.n,q:q,pr:p.pr});cartR()}
+function cartR(){var t=0,h='';cart.forEach(function(c,i){t+=c.q*c.pr;h+='<div class="row sp" style="padding:6px 0"><span>'+esc(c.n)+' × '+c.q+'</span><span>'+f(c.q*c.pr)+' <button class="d sm" onclick="cart.splice('+i+',1);cartR()">×</button></span></div>'});
+if($('ct'))$('ct').innerHTML=cart.length?'<div class="card">'+h+'<div class="row sp b" style="margin-top:6px;font-size:18px"><span>Total</span><span>'+f(t)+'</span></div><button style="margin-top:10px" onclick="pay()">Valider la vente</button></div>':''}
+function pay(){cart.forEach(function(c){var p=S.p.find(function(x){return x.id==c.id});if(p){p.q-=c.q}
+S.v.push({id:uid(),d:today(),pid:c.id,n:c.n,q:c.q,pr:c.pr,cost:p?p.cost:0})});cart=[];save();alert('Vente enregistrée');go('home')}
+var rf=today(),rt=today();
+function rep(){var h='<div class="card g np"><div class="row"><div style="flex:1"><label>Du</label><input type="date" id="rf" value="'+rf+'" onchange="rf=this.value;render()"></div><div style="flex:1"><label>Au</label><input type="date" id="rt" value="'+rt+'" onchange="rt=this.value;render()"></div></div></div>';
+var L=S.v.filter(function(v){return v.d>=rf&&v.d<=rt}),agg={},tot=0,prof=0,qt=0;
+L.forEach(function(v){var a=agg[v.n]||(agg[v.n]={q:0,t:0,g:0});a.q+=v.q;a.t+=v.q*v.pr;a.g+=v.q*(v.pr-v.cost);tot+=v.q*v.pr;prof+=v.q*(v.pr-v.cost);qt+=v.q});
+h+='<div class="kpi"><div class="card"><div class="mu">Chiffre d\u2019affaires</div><div class="v">'+f(tot)+'</div></div><div class="card"><div class="mu">Bénéfice</div><div class="v">'+f(prof)+'</div></div></div>';
+h+='<div class="card ov" style="margin-top:10px"><div class="b" style="margin-bottom:6px">Période : '+rf+' → '+rt+'</div><table><tr><th>Produit</th><th>Qté</th><th>Total</th><th>Marge</th></tr>';
+Object.keys(agg).sort().forEach(function(k){var a=agg[k];h+='<tr><td>'+esc(k)+'</td><td>'+a.q+'</td><td>'+f(a.t)+'</td><td>'+f(a.g)+'</td></tr>'});
+h+='<tr class="b"><td>TOTAL</td><td>'+qt+'</td><td>'+f(tot)+'</td><td>'+f(prof)+'</td></tr></table></div>';
+h+='<div class="row np"><button onclick="window.print()">Imprimer / PDF</button><button class="s" onclick="csv()">Export CSV</button></div>';
+h+='<div class="card np" style="margin-top:10px"><button class="d" onclick="rst()">Réinitialiser les données</button></div>';
+return h}
+function csv(){var r=['Date;Produit;Quantité;Prix;Total'];S.v.filter(function(v){return v.d>=rf&&v.d<=rt}).forEach(function(v){r.push([v.d,v.n,v.q,v.pr,f(v.q*v.pr)].join(';'))});
+var t=r.join('\n');try{navigator.clipboard.writeText(t);alert('Rapport copié. Collez-le dans Excel ou WhatsApp.')}catch(e){prompt('Copiez ce texte',t)}}
+var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var AB=['jan','fev','mar','avr','mai','jun','jul','aou','sep','oct','nov','dec'];
+function cdef(){var d=new Date();return {mo:d.getMonth(),an:d.getFullYear(),no:'00001',px:3.5,si:0,cb:384,vp:0,vn:0,ec:0,bo:0,nt:false,nx:''}}
+function fm(x){return x.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fi(x){return x.toLocaleString('fr-FR')}
+function carb(){var c=S.c||(S.c=cdef());
+function fld(l,id,v,t){return '<div><label>'+l+'</label><input id="'+id+'" type="'+(t||'number')+'" value="'+esc(v)+'" oninput="cset()"></div>'}
+var mo=MO.map(function(m,i){return '<option value="'+i+'"'+(i==c.mo?' selected':'')+'>'+m+'</option>'}).join('');
+setTimeout(cdraw,0);
+return '<div class="card np"><div class="kg"><div><label>Mois</label><select id="cmo" onchange="cset()">'+mo+'</select></div>'+fld('Année','can',c.an)+fld('N° du rapport','cno',c.no,'text')+fld('Prix par pièce ($)','cpx',c.px)+fld('Stock initial (PCS)','csi',c.si)+fld('Pièces par carton','ccb',c.cb)+fld('Vendu payé (PCS)','cvp',c.vp)+fld('Vendu non payé (PCS)','cvn',c.vn)+fld('Échantillon (PCS)','cec',c.ec)+fld('Bonus (PCS)','cbo',c.bo)+'</div>'+
+'<button class="s" style="margin-top:8px" onclick="cimp()">Remplir depuis mes ventes</button>'+
+'<label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="cnt" style="width:auto" '+(c.nt?'checked':'')+' onchange="cset()"> Ajouter une note</label><input id="cnx" value="'+esc(c.nx)+'" placeholder="Texte de la note" oninput="cset()">'+
+'<button style="margin-top:8px" onclick="window.print()">Imprimer / PDF</button></div><div class="sheet" id="csh"></div>'}
+function cv(id){var v=parseFloat($(id).value);return isNaN(v)?0:v}
+function cset(){var c=S.c;c.mo=+$('cmo').value;c.an=$('can').value;c.no=$('cno').value;c.px=cv('cpx');c.si=cv('csi');c.cb=cv('ccb');c.vp=cv('cvp');c.vn=cv('cvn');c.ec=cv('cec');c.bo=cv('cbo');c.nt=$('cnt').checked;c.nx=$('cnx').value;save();cdraw()}
+function cimp(){var c=S.c,tot=0,p=S.p.find(function(x){return /carbokina/i.test(x.n)});
+if(!p){alert('Aucun produit « Carbokina » dans l’onglet Stock.');return}
+S.v.forEach(function(v){if(/carbokina/i.test(v.n)&&v.d.slice(0,4)==String(c.an)&&+v.d.slice(5,7)-1==c.mo)tot+=v.q});
+c.vp=tot;c.si=p.q+tot;save();render()}
+function cdraw(){var c=S.c,e=$('csh');if(!e)return;var cb=c.cb||384,vt=c.vp+c.vn,so=vt+c.ec+c.bo,sr=c.si-so,ct=Math.round(sr/cb*10)/10;
+e.innerHTML='<h1>PHARMAKINA - Succursale de Bunia</h1><div class="rf">Réf : Rpt_'+AB[c.mo]+'_'+esc(c.no)+'_'+esc(c.an)+'</div>'+
+'<h2>RAPPORT MENSUEL DE VENTE - CARBOKINA - '+MO[c.mo].toUpperCase()+' '+esc(c.an)+'</h2>'+
+'<table><tr><th>Stock restant</th><th>Stock vendu du mois</th><th>Quantité</th><th>Prix par pièce</th><th>Équivalent $</th></tr>'+
+'<tr><td rowspan="3"><b>'+fi(sr)+' PCS</b><br>= '+fi(ct)+' ctn<br><small>(1 ctn ≈ '+fi(cb)+' PCS)</small></td><td>Vendu payé</td><td>'+fi(c.vp)+' PCS</td><td>'+fm(c.px)+' $</td><td class="sg">'+fm(c.vp*c.px)+' $ (cash)</td></tr>'+
+'<tr><td>Vendu non payé</td><td>'+fi(c.vn)+' PCS</td><td>'+fm(c.px)+' $</td><td class="sr">'+fm(c.vn*c.px)+' $ (crédit)</td></tr>'+
+'<tr><td><b>Total</b></td><td><b>'+fi(vt)+' PCS</b></td><td>'+fm(c.px)+' $</td><td class="sb">'+fm(vt*c.px)+' $</td></tr></table>'+
+'<div class="ssub"><div>• Échantillon : '+fi(c.ec)+' PCS</div><div>• Bonus : '+fi(c.bo)+' PCS</div>'+
+'<div><b>Total sortie</b> (vendu + échantillon + bonus) = '+fi(vt)+' + '+fi(c.ec)+' + '+fi(c.bo)+' = <b>'+fi(so)+' PCS</b></div>'+
+'<div><b>Stock restant</b> : stock initial − total sortie = '+fi(c.si)+' − '+fi(so)+' = <b>'+fi(sr)+' PCS</b></div>'+
+(c.nt&&c.nx.trim()?'<div style="margin-top:8px"><b>Note :</b> '+esc(c.nx)+'</div>':'')+'</div>'+
+'<div class="ssig">Signature :<br><b>Pharm.D MUKEWILA RICHARD</b></div>'}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2800)}
+function dlg(title,fields,ok,cb){var o=document.createElement('div');o.className='mdl';
+o.innerHTML='<div class="mb"><div class="b" style="margin-bottom:10px">'+esc(title)+'</div>'+fields.map(function(f){return '<label>'+esc(f.l)+'</label><input id="dg_'+f.id+'" type="text" '+(f.m?'inputmode="decimal" ':'')+'value="'+esc(f.v==null?'':f.v)+'" style="margin-bottom:8px">'}).join('')+'<div class="row" style="margin-top:6px"><button class="s" id="dg_c">Annuler</button><button id="dg_o">'+ok+'</button></div></div>';
+document.body.appendChild(o);
+$('dg_c').onclick=function(){o.remove()};
+$('dg_o').onclick=function(){var r={};fields.forEach(function(f){r[f.id]=$('dg_'+f.id).value});o.remove();cb(r)}}
+function fnd(id){return S.p.find(function(x){return x.id==id})}
+function addP(){dlg('Nouveau produit',[{id:'n',l:'Nom du produit'},{id:'q',l:'Quantité en stock',v:'0',m:1},{id:'c',l:'Prix d’achat',v:'0',m:1},{id:'p',l:'Prix de vente',v:'0',m:1},{id:'s',l:'Seuil d’alerte',v:'5',m:1}],'Ajouter',function(r){if(!r.n.trim()){toast('Le nom est obligatoire');return}S.p.push({id:uid(),n:r.n.trim(),q:num(r.q),cost:num(r.c),pr:num(r.p),min:num(r.s)});save();render();toast('Produit ajouté')})}
+function edP(id){var p=fnd(id);if(!p)return;dlg('Modifier le produit',[{id:'n',l:'Nom',v:p.n},{id:'q',l:'Quantité en stock',v:p.q,m:1},{id:'c',l:'Prix d’achat',v:p.cost,m:1},{id:'p',l:'Prix de vente',v:p.pr,m:1},{id:'s',l:'Seuil d’alerte',v:p.min,m:1}],'Enregistrer',function(r){if(!r.n.trim()){toast('Le nom est obligatoire');return}p.n=r.n.trim();p.q=num(r.q);p.cost=num(r.c);p.pr=num(r.p);p.min=num(r.s);save();render();toast('Modifié')})}
+function inP(id){var p=fnd(id);if(!p)return;dlg('Entrée : '+p.n,[{id:'a',l:'Quantité reçue',v:'',m:1}],'Ajouter au stock',function(r){var a=num(r.a);if(a>0){p.q+=a;save();render();toast('Stock mis à jour : '+p.q)}else toast('Quantité invalide')})}
+function dlP(id){var p=fnd(id);if(!p)return;dlg('Supprimer « '+p.n+' » ?',[],'Supprimer',function(){S.p=S.p.filter(function(x){return x.id!=id});save();render()})}
+function rst(){dlg('Effacer toutes les données ?',[],'Effacer',function(){S={p:[],v:[]};save();render()})}
+function addC(){var p=fnd($('sp').value),q=num($('sqt').value),inC=0;cart.forEach(function(c){if(c.id==p.id)inC+=c.q});if(q<=0)return;if(q+inC>p.q){toast('Stock insuffisant ('+p.q+')');return}cart.push({id:p.id,n:p.n,q:q,pr:p.pr});cartR()}
+function pay(){cart.forEach(function(c){var p=fnd(c.id);if(p){p.q-=c.q}S.v.push({id:uid(),d:today(),pid:c.id,n:c.n,q:c.q,pr:c.pr,cost:p?p.cost:0})});cart=[];save();go('home');toast('Vente enregistrée')}
+function csv(){var r=['Date;Produit;Quantité;Prix;Total'];S.v.filter(function(v){return v.d>=rf&&v.d<=rt}).forEach(function(v){r.push([v.d,v.n,v.q,v.pr,f(v.q*v.pr)].join(';'))});var t=r.join('\n');try{navigator.clipboard.writeText(t).then(function(){toast('Rapport copié')},function(){toast('Copie impossible')})}catch(e){toast('Copie impossible')}}
+function cimp(){var c=S.c,tot=0,p=S.p.find(function(x){return /carbokina/i.test(x.n)});if(!p){toast('Créez d’abord le produit Carbokina dans Stock');return}S.v.forEach(function(v){if(/carbokina/i.test(v.n)&&v.d.slice(0,4)==String(c.an)&&+v.d.slice(5,7)-1==c.mo)tot+=v.q});c.vp=tot;c.si=p.q+tot;save();render()}
+load();render();
+try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){navigator.serviceWorker.register('sw.js')}}catch(e){}
+</script>
+</body>
+</html>
